@@ -4,9 +4,10 @@ import CardPhotoUpload from "./CardPhotoUpload";
 
 function InventoryTable({ records, onUploadPhoto }) {
   const [selectedCardId, setSelectedCardId] = useState(null);
-  const [lastViewedCardId, setLastViewedCardId] = useState(null);
+  const [highlightedCardId, setHighlightedCardId] = useState(null);
   const closeButton = useRef(null);
-  const lastViewedRow = useRef(null);
+  const highlightedRow = useRef(null);
+  const returnToCard = useRef(false);
   const rows = records.map((record) => {
     const attachment = record.fields.Attachment?.[0];
     const thumbnailUrl =
@@ -40,15 +41,18 @@ function InventoryTable({ records, onUploadPhoto }) {
   }, [isOpen]);
 
   useEffect(() => {
-    if (isOpen || !lastViewedCardId) return;
+    if (isOpen || !returnToCard.current) return;
 
-    const row = lastViewedRow.current;
+    returnToCard.current = false;
+
+    const row = highlightedRow.current;
     row?.scrollIntoView({ block: "nearest", inline: "nearest" });
     row?.querySelector(".card-image-button")?.focus({ preventScroll: true });
-  }, [isOpen, lastViewedCardId]);
+  }, [isOpen, highlightedCardId]);
 
   function closeViewer() {
-    setLastViewedCardId(selectedCardId);
+    returnToCard.current = true;
+    setHighlightedCardId(selectedCardId);
     setSelectedCardId(null);
   }
 
@@ -81,12 +85,13 @@ function InventoryTable({ records, onUploadPhoto }) {
           </thead>
           <tbody>
             {rows.map(({ record, thumbnailUrl, description }) => {
-              const isLastViewed = record.id === lastViewedCardId;
+              const isHighlighted = record.id === highlightedCardId;
               return (
                 <tr
                   key={record.id}
-                  className={isLastViewed ? "last-viewed-card" : undefined}
-                  ref={isLastViewed ? lastViewedRow : undefined}
+                  onClick={() => setHighlightedCardId(record.id)}
+                  className={isHighlighted ? "highlighted-card" : undefined}
+                  ref={isHighlighted ? highlightedRow : undefined}
                 >
                   <td data-label="Image" className="image-cell">
                     {thumbnailUrl ? (
