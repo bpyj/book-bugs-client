@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import AddFriendPanel from "./components/AddFriendPanel";
 import AppHeader from "./components/AppHeader";
 import ChildSwitcher from "./components/ChildSwitcher";
@@ -13,7 +13,42 @@ const API_BASE =
   import.meta.env.VITE_API_BASE ||
   "https://book-bugs-server.onrender.com";
 
+const THEME_KEY = "bookBugsTheme";
+
 function App() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+    } catch {
+      // The app can still follow the system when storage is unavailable.
+    }
+    return "system";
+  });
+
+  useLayoutEffect(() => {
+    const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+    function applyTheme() {
+      document.documentElement.dataset.theme =
+        theme === "system" ? (systemTheme.matches ? "dark" : "light") : theme;
+    }
+
+    applyTheme();
+    if (theme === "system") {
+      systemTheme.addEventListener("change", applyTheme);
+      return () => systemTheme.removeEventListener("change", applyTheme);
+    }
+  }, [theme]);
+
+  function changeTheme(nextTheme) {
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem(THEME_KEY, nextTheme);
+    } catch {
+      // The selection still applies for this visit.
+    }
+  }
+
   const {
     token,
     currentChild,
@@ -196,6 +231,17 @@ function App() {
     setInventory(updatePhoto);
   }
 
+  const themeControl = (
+    <label className="theme-control">
+      Theme
+      <select value={theme} onChange={(event) => changeTheme(event.target.value)}>
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+  );
+
   if (restoringSession) {
     return <AppLoading />;
   }
@@ -203,6 +249,7 @@ function App() {
   if (!token || !currentChild) {
     return (
       <Login
+        themeControl={themeControl}
         childId={loginChildId}
         setChildId={setLoginChildId}
         pin={loginPin}
@@ -471,6 +518,7 @@ function App() {
   return (
     <main>
       <AppHeader
+        themeControl={themeControl}
         currentChild={currentChild}
         onLogout={handleLogout}
       />

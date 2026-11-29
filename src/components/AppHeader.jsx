@@ -1,4 +1,4 @@
-function AppHeader({ currentChild, onLogout }) {
+function AppHeader({ currentChild, onLogout, themeControl }) {
   return (
     <header className="app-header">
       <div className="app-header-brand">
@@ -7,6 +7,8 @@ function AppHeader({ currentChild, onLogout }) {
         <p className="app-intro">
           Choose a child to view their Book Bugs collection.
         </p>
+
+        {themeControl}
       </div>
 
       <div className="account-panel">

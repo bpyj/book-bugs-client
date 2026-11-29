@@ -6,6 +6,7 @@ function Login({
   loading,
   error,
   onLogin,
+  themeControl,
 }) {
   function handleSubmit(event) {
     event.preventDefault();
@@ -74,6 +75,7 @@ function Login({
             </p>
           )}
         </form>
+        {themeControl}
       </section>
     </main>
   );

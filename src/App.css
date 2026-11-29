@@ -99,7 +99,7 @@ main > p { margin-bottom: 28px; }
   border: 0;
   border-radius: 12px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -122,7 +122,7 @@ main > p { margin-bottom: 28px; }
   padding: 11px 12px;
   border-radius: 10px;
   background: rgba(198, 40, 40, 0.08);
-  color: #c62828;
+  color: var(--error-text);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -402,7 +402,7 @@ main > p { margin-bottom: 28px; }
 .child-button.active {
   border-color: var(--accent);
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 
 .child-initial {
@@ -418,7 +418,7 @@ main > p { margin-bottom: 28px; }
 
 .child-button.active .child-initial {
   background: rgba(255, 255, 255, 0.22);
-  color: white;
+  color: var(--on-accent);
 }
 
 .child-avatar {
@@ -446,7 +446,7 @@ main > p { margin-bottom: 28px; }
 }
 
 .error-message {
-  color: #c62828;
+  color: var(--error-text);
 }
 
 .inventory-table {
@@ -676,7 +676,7 @@ main > p { margin-bottom: 28px; }
   border: 0;
   border-radius: 12px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 650;
   cursor: pointer;
@@ -715,7 +715,7 @@ main > p { margin-bottom: 28px; }
   border: 0;
   border-radius: 10px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   font: inherit;
   font-weight: 650;
   cursor: pointer;
@@ -748,7 +748,7 @@ main > p { margin-bottom: 28px; }
 
 .friend-request-accept {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 
 .friend-request-decline {
@@ -780,7 +780,7 @@ main > p { margin-bottom: 28px; }
   min-width: 0;
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d6d3dc;
+  border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--social-bg);
   color: inherit;
@@ -797,7 +797,7 @@ main > p { margin-bottom: 28px; }
 
 .card-photo-upload button {
   padding: 7px 5px;
-  border: 1px solid #d6d3dc;
+  border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--social-bg);
   color: inherit;
@@ -853,4 +853,26 @@ main > p { margin-bottom: 28px; }
   .inventory-table tbody tr.highlighted-card .image-cell {
     box-shadow: none;
   }
+}
+
+
+.theme-control {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 14px;
+  color: var(--text-h);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.theme-control select {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 16px;
 }
