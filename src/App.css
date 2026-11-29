@@ -787,3 +787,26 @@ main > p { margin-bottom: 28px; }
   font: inherit;
   font-weight: 400;
 }
+
+.card-photo-upload {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 150px;
+}
+
+.card-photo-upload button {
+  padding: 7px 5px;
+  border: 1px solid #d6d3dc;
+  border-radius: 8px;
+  background: var(--social-bg);
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.card-photo-upload span {
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}

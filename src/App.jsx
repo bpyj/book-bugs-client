@@ -174,6 +174,28 @@ function App() {
     return () => controller.abort();
   }, [selectedChildId, token]);
 
+  async function uploadCardPhoto(recordId, photo) {
+    const response = await fetch(`${API_BASE}/api/inventory/${recordId}/photo`, {
+      method: "POST",
+      headers: { ...authHeaders(token), "Content-Type": "image/jpeg" },
+      body: photo,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data?.attachments?.length) {
+      throw new Error(data?.message || "Could not save the photo. Please try again.");
+    }
+
+    function updatePhoto(list) {
+      return list.map((record) => record.id === recordId ? {
+        ...record,
+        fields: { ...record.fields, Attachment: data.attachments },
+      } : record);
+    }
+
+    setRecords(updatePhoto);
+    setInventory(updatePhoto);
+  }
+
   if (restoringSession) {
     return <AppLoading />;
   }
@@ -508,6 +530,7 @@ function App() {
             selectedChild={selectedChild}
             records={records}
             inventory={inventory}
+            onUploadPhoto={uploadCardPhoto}
             loadingCollection={
               loadingCollection
             }

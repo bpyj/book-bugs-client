@@ -1,7 +1,7 @@
 import { useState } from "react";
 import InventoryTable from "./InventoryTable";
 
-function CollectionView({ selectedChild, records, inventory, loadingCollection, error }) {
+function CollectionView({ selectedChild, records, inventory, onUploadPhoto, loadingCollection, error }) {
   const [status, setStatus] = useState("collected");
   const [search, setSearch] = useState("");
   const collectedIds = new Set(records.map((record) => record.id));
@@ -65,7 +65,7 @@ function CollectionView({ selectedChild, records, inventory, loadingCollection, 
             </label>
           </div>
           {visibleRecords.length > 0 ? (
-            <InventoryTable records={visibleRecords} />
+            <InventoryTable records={visibleRecords} onUploadPhoto={onUploadPhoto} />
           ) : (
             <p className="collection-message" role="status">
               {query ? "No matching cards." : `No ${status} cards.`}

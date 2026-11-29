@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
-function InventoryTable({ records }) {
+import CardPhotoUpload from "./CardPhotoUpload";
+
+function InventoryTable({ records, onUploadPhoto }) {
   const [selectedCard, setSelectedCard] = useState(null);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ function InventoryTable({ records }) {
                         />
                       </button>
                     ) : (
-                      <span className="no-image">No image</span>
+                      <CardPhotoUpload description={description} onUpload={(photo) => onUploadPhoto(record.id, photo)} />
                     )}
                   </td>
                   <td data-label="Card" className="short-field">
