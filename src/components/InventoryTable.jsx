@@ -1,25 +1,54 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import CardPhotoUpload from "./CardPhotoUpload";
 
 function InventoryTable({ records, onUploadPhoto }) {
-  const [selectedCard, setSelectedCard] = useState(null);
+  const [selectedCardId, setSelectedCardId] = useState(null);
+  const closeButton = useRef(null);
+  const rows = records.map((record) => {
+    const attachment = record.fields.Attachment?.[0];
+    const thumbnailUrl =
+      attachment?.thumbnails?.large?.url ||
+      attachment?.url ||
+      attachment?.thumbnails?.small?.url;
+
+    return {
+      record,
+      thumbnailUrl,
+      fullImageUrl: attachment?.url || thumbnailUrl,
+      description: record.fields.Desc ?? "-",
+    };
+  });
+  const photos = rows.filter((row) => row.fullImageUrl);
+  const selectedIndex = photos.findIndex(({ record }) => record.id === selectedCardId);
+  const selectedCard = photos[selectedIndex];
+  const isOpen = Boolean(selectedCard);
 
   useEffect(() => {
-    if (!selectedCard) return undefined;
+    if (!isOpen) return undefined;
 
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") setSelectedCard(null);
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
+    const opener = document.activeElement;
+    closeButton.current.focus();
     document.body.classList.add("modal-open");
 
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
       document.body.classList.remove("modal-open");
+      opener?.focus();
     };
-  }, [selectedCard]);
+  }, [isOpen]);
+
+  function movePhoto(offset) {
+    const nextCard = photos[selectedIndex + offset];
+    if (nextCard) setSelectedCardId(nextCard.record.id);
+  }
+
+  function handleViewerKey(event) {
+    if (event.key === "Escape") setSelectedCardId(null);
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      movePhoto(event.key === "ArrowLeft" ? -1 : 1);
+    }
+  }
 
   return (
     <>
@@ -36,15 +65,7 @@ function InventoryTable({ records, onUploadPhoto }) {
             </tr>
           </thead>
           <tbody>
-            {records.map((record) => {
-              const attachment = record.fields.Attachment?.[0];
-              const thumbnailUrl =
-                attachment?.thumbnails?.large?.url ||
-                attachment?.url ||
-                attachment?.thumbnails?.small?.url;
-              const fullImageUrl = attachment?.url || thumbnailUrl;
-              const description = record.fields.Desc ?? "-";
-
+            {rows.map(({ record, thumbnailUrl, description }) => {
               return (
                 <tr key={record.id}>
                   <td data-label="Image" className="image-cell">
@@ -52,9 +73,7 @@ function InventoryTable({ records, onUploadPhoto }) {
                       <button
                         className="card-image-button"
                         type="button"
-                        onClick={() =>
-                          setSelectedCard({ src: fullImageUrl, alt: description })
-                        }
+                        onClick={() => setSelectedCardId(record.id)}
                         aria-label={`View larger image of ${description}`}
                       >
                         <img
@@ -95,23 +114,43 @@ function InventoryTable({ records, onUploadPhoto }) {
           role="dialog"
           aria-modal="true"
           aria-label="Enlarged Book Bug card"
+          onKeyDown={handleViewerKey}
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedCard(null);
+            if (event.target === event.currentTarget) setSelectedCardId(null);
           }}
         >
           <button
             className="modal-close"
+            ref={closeButton}
             type="button"
-            onClick={() => setSelectedCard(null)}
+            onClick={() => setSelectedCardId(null)}
             aria-label="Close enlarged image"
           >
             ×
           </button>
+          <button
+            className="modal-photo-arrow modal-photo-previous"
+            type="button"
+            aria-label="Previous card"
+            aria-disabled={selectedIndex === 0}
+            onClick={() => movePhoto(-1)}
+          >
+            ‹
+          </button>
           <img
             className="modal-card-image"
-            src={selectedCard.src}
-            alt={selectedCard.alt}
+            src={selectedCard.fullImageUrl}
+            alt={selectedCard.description}
           />
+          <button
+            className="modal-photo-arrow modal-photo-next"
+            type="button"
+            aria-label="Next card"
+            aria-disabled={selectedIndex === photos.length - 1}
+            onClick={() => movePhoto(1)}
+          >
+            ›
+          </button>
         </div>
       )}
     </>

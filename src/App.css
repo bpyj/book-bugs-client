@@ -810,3 +810,28 @@ main > p { margin-bottom: 28px; }
   overflow-wrap: anywhere;
   font-size: 0.8rem;
 }
+
+.modal-photo-arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font: 36px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.modal-photo-arrow[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.modal-photo-previous { left: max(8px, env(safe-area-inset-left)); }
+.modal-photo-next { right: max(8px, env(safe-area-inset-right)); }
