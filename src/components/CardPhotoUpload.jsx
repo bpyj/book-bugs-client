@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 
+const MAX_PHOTO_BYTES = 350_000;
+
 async function preparePhoto(file) {
   const url = URL.createObjectURL(file);
   try {
@@ -11,17 +13,30 @@ async function preparePhoto(file) {
       throw new Error("Could not open this photo. Try a JPEG or PNG.");
     }
 
-    const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     const context = canvas.getContext("2d", { alpha: false });
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const photo = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-    if (!photo) throw new Error("Could not prepare this photo.");
-    return photo;
+    const longestSide = Math.max(image.naturalWidth, image.naturalHeight);
+    const startingSize = Math.min(1600, longestSide);
+
+    // Lower quality first, then reduce dimensions and try again.
+    for (let size = startingSize; size >= 1; size = Math.floor(size * 0.75)) {
+      const scale = size / longestSide;
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of [0.85, 0.75, 0.65]) {
+        const photo = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (!photo || photo.type !== "image/jpeg") {
+          throw new Error("Could not prepare this photo.");
+        }
+        if (photo.size <= MAX_PHOTO_BYTES) return photo;
+      }
+    }
+
+    throw new Error("Could not reduce this photo to the upload size limit.");
   } finally {
     URL.revokeObjectURL(url);
   }
