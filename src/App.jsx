@@ -30,6 +30,7 @@ function App() {
   const [children, setChildren] = useState([]);
   const [selectedChildId, setSelectedChildId] = useState("");
   const [records, setRecords] = useState([]);
+  const [inventory, setInventory] = useState([]);
 
   const [loadingChildren, setLoadingChildren] = useState(true);
   const [loadingCollection, setLoadingCollection] = useState(false);
@@ -133,21 +134,30 @@ function App() {
         setLoadingCollection(true);
         setError("");
 
-        const response = await fetch(
-          `${API_BASE}/api/children/${selectedChildId}/collection`,
-          {
+        const [response, inventoryResponse] = await Promise.all([
+          fetch(`${API_BASE}/api/children/${selectedChildId}/collection`, {
             signal: controller.signal,
             headers: authHeaders(token),
-          }
-        );
+            cache: "no-store",
+          }),
+          fetch(`${API_BASE}/api/inventory`, {
+            signal: controller.signal,
+          }),
+        ]);
 
-        if (!response.ok) {
-          throw new Error("Could not retrieve collection");
+        if (!response.ok || !inventoryResponse.ok) {
+          throw new Error("Could not retrieve collection and card inventory");
         }
 
-        const data = await response.json();
+        const [data, inventoryData] = await Promise.all([
+          response.json(),
+          inventoryResponse.json(),
+        ]);
 
-        setRecords(data.collection);
+        if (!controller.signal.aborted) {
+          setRecords(data.collection);
+          setInventory(inventoryData.filter((record) => record.fields.Type === "Card"));
+        }
       } catch (error) {
         if (error.name !== "AbortError") {
           setError(error.message);
@@ -497,6 +507,7 @@ function App() {
           <CollectionView
             selectedChild={selectedChild}
             records={records}
+            inventory={inventory}
             loadingCollection={
               loadingCollection
             }
