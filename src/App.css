@@ -835,3 +835,22 @@ main > p { margin-bottom: 28px; }
 
 .modal-photo-previous { left: max(8px, env(safe-area-inset-left)); }
 .modal-photo-next { right: max(8px, env(safe-area-inset-right)); }
+
+.inventory-table tbody tr.last-viewed-card,
+.inventory-table tbody tr.last-viewed-card:hover {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+
+.inventory-table tbody tr.last-viewed-card .image-cell {
+  box-shadow: inset 4px 0 var(--accent);
+}
+
+@media (max-width: 767px) {
+  .inventory-table tbody tr.last-viewed-card {
+    border-color: var(--accent);
+  }
+
+  .inventory-table tbody tr.last-viewed-card .image-cell {
+    box-shadow: none;
+  }
+}

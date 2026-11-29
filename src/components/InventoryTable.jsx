@@ -4,7 +4,9 @@ import CardPhotoUpload from "./CardPhotoUpload";
 
 function InventoryTable({ records, onUploadPhoto }) {
   const [selectedCardId, setSelectedCardId] = useState(null);
+  const [lastViewedCardId, setLastViewedCardId] = useState(null);
   const closeButton = useRef(null);
+  const lastViewedRow = useRef(null);
   const rows = records.map((record) => {
     const attachment = record.fields.Attachment?.[0];
     const thumbnailUrl =
@@ -33,9 +35,22 @@ function InventoryTable({ records, onUploadPhoto }) {
 
     return () => {
       document.body.classList.remove("modal-open");
-      opener?.focus();
+      opener?.focus({ preventScroll: true });
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen || !lastViewedCardId) return;
+
+    const row = lastViewedRow.current;
+    row?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    row?.querySelector(".card-image-button")?.focus({ preventScroll: true });
+  }, [isOpen, lastViewedCardId]);
+
+  function closeViewer() {
+    setLastViewedCardId(selectedCardId);
+    setSelectedCardId(null);
+  }
 
   function movePhoto(offset) {
     const nextCard = photos[selectedIndex + offset];
@@ -43,7 +58,7 @@ function InventoryTable({ records, onUploadPhoto }) {
   }
 
   function handleViewerKey(event) {
-    if (event.key === "Escape") setSelectedCardId(null);
+    if (event.key === "Escape") closeViewer();
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       movePhoto(event.key === "ArrowLeft" ? -1 : 1);
@@ -66,8 +81,13 @@ function InventoryTable({ records, onUploadPhoto }) {
           </thead>
           <tbody>
             {rows.map(({ record, thumbnailUrl, description }) => {
+              const isLastViewed = record.id === lastViewedCardId;
               return (
-                <tr key={record.id}>
+                <tr
+                  key={record.id}
+                  className={isLastViewed ? "last-viewed-card" : undefined}
+                  ref={isLastViewed ? lastViewedRow : undefined}
+                >
                   <td data-label="Image" className="image-cell">
                     {thumbnailUrl ? (
                       <button
@@ -116,14 +136,14 @@ function InventoryTable({ records, onUploadPhoto }) {
           aria-label="Enlarged Book Bug card"
           onKeyDown={handleViewerKey}
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelectedCardId(null);
+            if (event.target === event.currentTarget) closeViewer();
           }}
         >
           <button
             className="modal-close"
             ref={closeButton}
             type="button"
-            onClick={() => setSelectedCardId(null)}
+            onClick={closeViewer}
             aria-label="Close enlarged image"
           >
             ×
